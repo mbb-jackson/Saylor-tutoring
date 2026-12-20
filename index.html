@@ -4159,6 +4159,7 @@ const app = {
         <div class="prize-cost"><span class="gold-coin"></span> ${prize.cost}</div>
         <div class="prize-claimed">Claimed: ${prize.claimed}</div>
         <button class="${buttonClass}" ${canClaim ? `onclick="app.claimPrize(${originalIndex})"` : ''}>${buttonText}</button>
+        ${prize.claimed > 0 ? `<button onclick="app.returnPrize(${originalIndex})" style="margin-top: 6px; padding: 8px 12px; font-size: 13px; background: var(--surface-2); color: var(--text-primary); border: 0.5px solid var(--border); border-radius: 8px; cursor: pointer;">↩ Return one (+${prize.cost})</button>` : ''}
       `;
 
       grid.appendChild(card);
@@ -4219,6 +4220,18 @@ const app = {
 
     this.coins -= this.prizes[index].cost;
     this.prizes[index].claimed++;
+    this.saveState();
+    this.updateCoinDisplay();
+    this.renderPrizes();
+  },
+
+  // Undo one claim: the prize count goes down and the coins come back
+  returnPrize(index) {
+    const p = this.prizes[index];
+    if (!p || !(p.claimed > 0)) return;
+    if (!confirm(`Return one ${p.name} and get ${p.cost} coins back?`)) return;
+    p.claimed--;
+    this.coins += p.cost;
     this.saveState();
     this.updateCoinDisplay();
     this.renderPrizes();
